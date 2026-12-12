@@ -1,0 +1,8 @@
+# Build and test output. bin/ci is a script and stays.
+/bin/*
+!/bin/ci
+*.o
+*.test
+*.out
+coverage.*
+.DS_Store
