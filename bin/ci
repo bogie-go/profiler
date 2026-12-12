@@ -1,0 +1,66 @@
+#!/bin/sh
+# bin/ci: continuous integration for github.com/bogie-go/profiler, run here.
+#
+# There is no hosted CI, as in bogie-go/bogie: this is the check of record.
+# Every step runs even when an earlier one failed; the run fails if any step
+# did; a green run on a clean tree ends with `gh signoff`.
+set -u
+cd "$(dirname "$0")/.." || exit 1
+
+failed=0
+
+step() {
+  name=$1
+  command=$2
+  printf '\n\033[1m== %s\033[0m\n' "$name"
+  case "$command" in
+    lint|signoff) "$command" ;;
+    *) sh -c "$command" ;;
+  esac
+  if [ $? -eq 0 ]; then
+    printf '\033[32m   ok\033[0m  %s\n' "$name"
+  else
+    printf '\033[31m FAIL\033[0m  %s\n' "$name"
+    failed=1
+  fi
+}
+
+lint() {
+  if command -v golangci-lint >/dev/null 2>&1; then
+    golangci-lint run ./...
+  elif [ -x "$(go env GOPATH)/bin/golangci-lint" ]; then
+    "$(go env GOPATH)/bin/golangci-lint" run ./...
+  else
+    echo "golangci-lint is not installed (https://golangci-lint.run/welcome/install/)"
+    return 1
+  fi
+}
+
+signoff() {
+  if [ -n "$(git status --porcelain)" ]; then
+    echo "working tree has uncommitted changes; commit them and run bin/ci again to sign off"
+    return 0
+  fi
+  if ! gh extension list 2>/dev/null | grep -q signoff; then
+    echo "gh signoff is not installed (gh extension install basecamp/gh-signoff); green, but not recorded"
+    return 0
+  fi
+  gh signoff
+}
+
+step "Setup: modules"        "go mod download && go mod verify"
+step "Style: gofmt"          "test -z \"\$(gofmt -l .)\" || { gofmt -l .; exit 1; }"
+step "Style: go vet"         "go vet ./..."
+step "Style: golangci-lint"  "lint"
+step "Tests: race, cover"    "go test -race -cover -count=1 ./..."
+
+if [ "$failed" -eq 0 ]; then
+  step "Sign off"            "signoff"
+fi
+
+printf '\n'
+if [ "$failed" -ne 0 ]; then
+  printf '\033[31mbin/ci failed\033[0m\n'
+  exit 1
+fi
+printf '\033[32mbin/ci green\033[0m\n'
