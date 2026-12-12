@@ -1,0 +1,11 @@
+# The standard set plus every staticcheck rule, as in bogie-go/bogie.
+version: "2"
+
+linters:
+  default: standard
+  enable:
+    - staticcheck
+  settings:
+    staticcheck:
+      checks:
+        - all
