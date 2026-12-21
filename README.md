@@ -24,13 +24,23 @@ context the statement ran under. Pass `c.Request.Context()` to your queries
 (you already do if you use pgx or `database/sql` with contexts) and that is
 all a handler needs.
 
-It is the profiler behind [Bogie](https://github.com/bogie-go/bogie)'s
-`bogie g profiler`, and works the same in any Gin app.
+It works the same in any Gin app, and it is also a
+[Bogie](https://github.com/bogie-go/bogie) recipe (`bogie r add profiler`).
+The Go module has no Bogie dependency: after the recipe is added, the app
+still builds with plain `go`.
 
 ## Install
 
+Standalone, in any Gin app:
+
 ```sh
 go get github.com/bogie-go/profiler
+```
+
+In a Bogie app (Bogie 1.3.0 or later):
+
+```sh
+bogie r add profiler
 ```
 
 Requires Go 1.25 or later.
@@ -97,26 +107,32 @@ With **`database/sql`**, call it from wherever you wrap `QueryContext` /
 
 ### In a Bogie app
 
-`bogie g profiler` writes this for you, and `bogie d profiler` takes it out.
-The Store's query observer is the profiler:
+`bogie r add profiler` writes this wiring, and `bogie r remove profiler`
+takes it out. The Store's query observer is the profiler:
 
 ```go
 // app/application.go, in NewApplication, before Boot
 var prof *profiler.Profiler
-var boot []BootOption
 if profiler.EnabledFromEnv(os.Getenv(config.EnvVar), os.Getenv(config.CredentialsVar)) {
 	prof = profiler.New(profiler.Config{})
-	boot = append(boot, WithQueryObserver(prof.ObserveQuery))
+	bootOpts = append(bootOpts, WithQueryObserver(prof.ObserveQuery))
 }
-core, err := Boot(ctx, os.Stderr, boot...)
-// ... once the logger exists: prof.SetLogger(log)
+
+// once the logger and the server exist:
+if prof != nil {
+	prof.SetLogger(log)
+	server.UseProfiler(prof)
+}
 
 // app/controllers/routes.go, in SetupRoutes
-if s.Profiler != nil {
-	r.Use(s.Profiler.Middleware())
-	s.Profiler.RegisterRoutes(r)
+if s.profiler != nil {
+	r.Use(s.profiler.Middleware())
+	s.profiler.RegisterRoutes(r)
 }
 ```
+
+The dashboard is at `/__profiler` (for example
+`http://localhost:3000/__profiler` when the app listens there).
 
 ## When it is on
 

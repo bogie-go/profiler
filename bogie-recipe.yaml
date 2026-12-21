@@ -1,0 +1,54 @@
+schema: 1
+name: profiler
+description: Development SQL profiler (Server-Timing, N+1 detection, /__profiler)
+bogie: ">=1.3.0"
+
+packages:
+  - github.com/bogie-go/profiler@v0.1.0
+
+files:
+  - src: recipe/profiler.go.tmpl
+    dest: app/controllers/profiler.go
+
+inserts:
+  # Server.profiler is unexported so controller wiring does not treat it as a
+  # controller. The field has to live on the struct in application.go.
+  - file: app/controllers/application.go
+    slot: bogie:controllers
+    imports:
+      - github.com/bogie-go/profiler
+    code: |
+      // profiler is the development SQL profiler (UseProfiler), mounted by
+      // SetupRoutes; nil, and nothing mounted, wherever it is off.
+      profiler *profiler.Profiler
+
+  - file: app/application.go
+    slot: bogie:boot
+    imports:
+      - github.com/bogie-go/profiler
+    code: |
+      var prof *profiler.Profiler
+      if profiler.EnabledFromEnv(os.Getenv(config.EnvVar), os.Getenv(config.CredentialsVar)) {
+      	prof = profiler.New(profiler.Config{})
+      	bootOpts = append(bootOpts, WithQueryObserver(prof.ObserveQuery))
+      }
+
+  - file: app/application.go
+    slot: bogie:wire
+    code: |
+      if prof != nil {
+      	prof.SetLogger(log)
+      	server.UseProfiler(prof)
+      }
+
+  - file: app/controllers/routes.go
+    slot: bogie:middleware
+    code: |
+      if s.profiler != nil {
+      	r.Use(s.profiler.Middleware())
+      	s.profiler.RegisterRoutes(r)
+      }
+
+notes: |
+  Visit http://localhost:3000/__profiler in development.
+  Set BOGIE_PROFILER=false to disable, or BOGIE_PROFILER=true in staging.

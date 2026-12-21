@@ -1,0 +1,9 @@
+package controllers
+
+import "github.com/bogie-go/profiler"
+
+// UseProfiler gives the server the development SQL profiler, for SetupRoutes
+// to mount. app/application.go passes what profiler.New returned when
+// profiler.EnabledFromEnv said the process should build one; a nil Profiler
+// is left unset, so SetupRoutes mounts nothing.
+func (s *Server) UseProfiler(p *profiler.Profiler) { s.profiler = p }
