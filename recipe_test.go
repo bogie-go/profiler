@@ -23,6 +23,7 @@ func TestRecipeManifestWiresPublicAPI(t *testing.T) {
 	for _, want := range []string{
 		"schema: 1",
 		"name: profiler",
+		`bogie: ">=1.3.0"`,
 		"github.com/bogie-go/profiler@v0.1.0",
 		"recipe/profiler.go.tmpl",
 		"app/controllers/profiler.go",

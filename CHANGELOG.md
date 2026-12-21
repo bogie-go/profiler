@@ -32,7 +32,8 @@ The first release, to be tagged `v0.1.0`.
 - Bogie recipe (`bogie-recipe.yaml` and `recipe/profiler.go.tmpl`):
   `bogie r add profiler` installs the module and wires `ObserveQuery`,
   `SetLogger`, `UseProfiler`, `Middleware` and `RegisterRoutes` into a
-  generated app. The Go module stays standalone.
+  generated app. Needs Bogie 1.3.0 or later (`bogie r`, `bogie:boot`,
+  `bogie:middleware`, `WithQueryObserver`). The Go module stays standalone.
 
 The logic comes from bogie-go/bogie#61 (the in-app profiler that this module
 replaces), moved out so `bogie new` apps carry none of it until

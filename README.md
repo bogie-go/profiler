@@ -37,7 +37,7 @@ Standalone, in any Gin app:
 go get github.com/bogie-go/profiler
 ```
 
-In a Bogie app:
+In a Bogie app (Bogie 1.3.0 or later):
 
 ```sh
 bogie r add profiler
