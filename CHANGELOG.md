@@ -29,9 +29,13 @@ The first release, to be tagged `v0.1.0`.
   in production or test.
 - Defaults that skip `/healthz` and the dashboard; `MaxQueries` per request,
   `OmitArgs` and `Quiet` options; a nil `*Profiler` is a no-op.
+- Bogie recipe (`bogie-recipe.yaml` and `recipe/profiler.go.tmpl`):
+  `bogie r add profiler` installs the module and wires `ObserveQuery`,
+  `SetLogger`, `UseProfiler`, `Middleware` and `RegisterRoutes` into a
+  generated app. The Go module stays standalone.
 
 The logic comes from bogie-go/bogie#61 (the in-app profiler that this module
 replaces), moved out so `bogie new` apps carry none of it until
-`bogie g profiler` opts in.
+`bogie r add profiler` opts in.
 
 [Unreleased]: https://github.com/bogie-go/profiler/commits/main

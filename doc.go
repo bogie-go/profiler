@@ -13,9 +13,9 @@
 // It knows nothing about the database driver. Whatever runs the SQL reports
 // each finished statement to [Profiler.ObserveQuery] with the context it ran
 // under; with pgx that is a pgx.QueryTracer's TraceQueryEnd, and in a Bogie
-// app it is the Store's query observer. The middleware puts the request's
-// profile on c.Request.Context(), so a handler that passes that context to
-// its queries needs nothing else.
+// app (`bogie r add profiler`) it is the Store's query observer. The
+// middleware puts the request's profile on c.Request.Context(), so a handler
+// that passes that context to its queries needs nothing else.
 //
 // It is a development tool. [Enabled] is the rule Bogie apps use: on in
 // development unless BOGIE_PROFILER=false, on in staging only with
